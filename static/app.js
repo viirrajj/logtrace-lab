@@ -1,3 +1,4 @@
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 const input = document.querySelector("#log-input")
 const button = document.querySelector("#analyze-button")
 const sampleButton = document.querySelector("#sample-button")
@@ -28,7 +29,8 @@ function escapeHtml(value) {
 }
 
 function showDiagnosis(result) {
-  const severity = String(result.severity || "medium").toLowerCase()
+  const rawSeverity = String(result.severity || "medium").toLowerCase()
+  const severity = ["low", "medium", "high"].includes(rawSeverity) ? rawSeverity : "medium"
   const frames = result.frames?.length ? `<div class="section-label">PARSED STACK FRAMES · ${result.frames.length}</div><div class="frame-list">${result.frames.slice(0, 5).map(frame => `<div><span>${escapeHtml(frame.language)}</span><code>${escapeHtml(frame.file)}:${frame.line}</code><small>${escapeHtml(frame.function)}</small></div>`).join("")}</div>` : ""
   diagnosis.innerHTML = `<div class="diagnosis-kicker"><span>◆</span> ${escapeHtml(result.error_type)}<span class="severity ${severity}">${escapeHtml(severity)} severity</span></div><h3>${escapeHtml(result.summary)}</h3><p class="diagnosis-summary">Start with the trace excerpt below, then check the most likely causes.</p><div class="section-label">TRACE SIGNAL</div><div class="trace-excerpt">${escapeHtml(result.excerpt)}</div>${frames}<div class="section-label">LIKELY CAUSES</div><ul>${result.likely_causes.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul><div class="section-label">WHAT TO TRY</div><ol>${result.fixes.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ol><div class="diagnosis-footer"><span>ENGINE · ${escapeHtml(result.model || "Local diagnostics")}</span><span>BASED ON THE PROVIDED TRACE</span></div>`
   diagnosis.classList.remove("hidden")
