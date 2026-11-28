@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d11">
+  <title>Logtrace Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">L<span>_</span></span><span>logtrace<span class="brand-light">.lab</span></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span id="engine-label">DIAGNOSTIC ENGINE READY</span><span class="version">v1.0</span></div>
+      <button class="icon-button" id="clear-button" title="Clear analysis" aria-label="Clear analysis">↻</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span>01</span> ERROR INTELLIGENCE</div>
+        <h1>Make sense of<br><span>the stack trace.</span></h1>
+        <p>Drop in a log. Get a clear read on what failed, why it likely happened, and where to start fixing it.</p>
+      </section>
+
+      <section class="workspace" aria-label="Log analysis workspace">
+        <div class="input-panel panel">
+          <div class="panel-heading"><div><span class="step-number">01</span><h2>Paste a log</h2></div><span class="format-badge">TXT · LOG</span></div>
+          <div class="editor-wrap">
+            <div class="line-gutter" id="line-gutter">1</div>
+            <textarea id="log-input" spellcheck="false" aria-label="Paste a stack trace" placeholder="Paste your stack trace here…
+
+Python, Node.js, Go, Java and more.
+We’ll find the signal in the noise."></textarea>
+          </div>
+          <div class="input-footer"><span id="char-count">0 / 30,000</span><div class="input-actions"><label class="upload-button" for="file-input">↑ <span>Upload file</span></label><input id="file-input" type="file" accept=".log,.txt,text/plain"><button class="sample-button" id="sample-button">Use sample ↗</button><button class="analyze-button" id="analyze-button"><span>Analyze log</span><span>↗</span></button></div></div>
+          <div class="privacy-note"><span>◇</span> Logs stay in this session and are never stored.</div>
+        </div>
+
+        <div class="result-panel panel" id="result-panel">
+          <div class="panel-heading"><div><span class="step-number">02</span><h2>Diagnosis</h2></div><span class="result-state" id="result-state"><span class="state-dot"></span> WAITING FOR INPUT</span></div>
+          <div class="empty-state" id="empty-state"><div class="empty-icon"><span>⌁</span></div><div class="empty-title">Your diagnosis will land here.</div><p>We’ll trace the failure back to its likely cause and give you a few concrete next steps.</p><div class="empty-hint"><span>↖</span> Paste or upload a log to get started</div></div>
+          <div class="loading-state hidden" id="loading-state"><div class="loader"></div><div>Reading the trace<span class="loading-dots">...</span></div><small>Following the error back to its source</small></div>
+          <div class="diagnosis hidden" id="diagnosis"></div>
+        </div>
+      </section>
+
+      <section class="how-row"><div class="eyebrow"><span>02</span> BUILT FOR THE DEBUGGING LOOP</div><div class="how-items"><div><span class="how-index">A</span><span>Read the trace</span></div><div><span class="how-index">B</span><span>Surface likely causes</span></div><div><span class="how-index">C</span><span>Get your next move</span></div></div></section>
+    </main>
+    <footer><span>LOGTRACE LAB <span class="footer-sep">/</span> ERROR DIAGNOSTICS</span><span>MADE FOR THE MOMENT AFTER THE CRASH.</span></footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
