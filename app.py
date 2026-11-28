@@ -28,6 +28,37 @@ class Diagnosis(BaseModel):
     fixes: list[str]
     excerpt: str
     model: str
+    frames: list[dict[str, str | int]] = Field(default_factory=list)
+
+
+def redact_log(log: str) -> str:
+    value = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", log)
+    value = re.sub(r"(?i)\b([\w.-]*(?:api[_-]?key|token|password|secret)[\w.-]*\s*[=:]\s*)([^\s,;]+)", r"\1[REDACTED]", value)
+    return re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED_EMAIL]", value)
+
+
+def parse_frames(log: str) -> list[dict[str, str | int]]:
+    frames = []
+    patterns = [
+        (r'File "([^\"]+)", line (\d+), in ([^\n]+)', "Python"),
+        (r"at ([^\s(]+) \(([^():]+):(\d+):(\d+)\)", "JavaScript"),
+        (r"at ([^\s]+)\s+([^():]+):(\d+):(\d+)", "JavaScript"),
+        (r"at ([\w.$]+)\(([^():]+):(\d+)\)", "JVM"),
+    ]
+    for line in log.splitlines():
+        for pattern, language in patterns:
+            match = re.search(pattern, line.strip())
+            if match:
+                parts = match.groups()
+                if language == "Python":
+                    file, number, function = parts
+                elif language == "JVM":
+                    function, file, number = parts
+                else:
+                    function, file, number = parts[:3]
+                frames.append({"language": language, "file": file, "line": int(number), "function": function})
+                break
+    return frames[:12]
 
 
 def local_diagnosis(log: str) -> Diagnosis:
@@ -84,7 +115,10 @@ def health():
 @app.post("/api/analyze", response_model=Diagnosis)
 def analyze(request: AnalyzeRequest):
     try:
-        return ai_diagnosis(request.log) or local_diagnosis(request.log)
+        safe_log = redact_log(request.log)
+        result = ai_diagnosis(safe_log) or local_diagnosis(safe_log)
+        result.frames = parse_frames(safe_log)
+        return result
     except Exception as exc:
         if isinstance(exc, HTTPException):
             raise
